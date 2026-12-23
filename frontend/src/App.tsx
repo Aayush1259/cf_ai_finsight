@@ -88,7 +88,7 @@ function App() {
 
       {/* Footer with watermark */}
       <footer className="relative z-10 fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur border-t border-gray-200 py-2">
-        <div className="max-w-4xl mx-auto px-4 flex items-center justify-between text-xs text-gray-500">
+        <div className="max-w-4xl mx-auto px-4 flex flex-wrap items-center justify-between gap-x-4 text-xs text-gray-500">
           <span>Powered by <span className="text-cf-orange font-semibold">Cloudflare Workers AI</span> • Llama 3.3 70B</span>
           <span className="font-bold text-cf-orange/80 tracking-widest">Aayush Modi</span>
         </div>

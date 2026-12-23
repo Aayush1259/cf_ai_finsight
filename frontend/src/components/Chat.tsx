@@ -237,8 +237,9 @@ function Chat() {
           {/* Clear History Button */}
           <button
             onClick={clearHistory}
-            className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+            className="p-2 text-gray-500 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
             title="Clear chat history"
+            aria-label="Clear chat history"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -254,7 +255,7 @@ function Chat() {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <span className="text-sm text-red-700">{error}</span>
-          <button onClick={() => setError(null)} className="ml-auto text-red-500 hover:text-red-700">
+          <button onClick={() => setError(null)} aria-label="Close message" className="ml-auto text-red-500 hover:text-red-700">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -263,7 +264,7 @@ function Chat() {
       )}
 
       {/* Messages Container */}
-      <div className="flex-1 overflow-y-auto px-6 py-4">
+      <div className="flex-1 overflow-y-auto px-6 py-4" role="log" aria-label="Conversation" tabIndex={0}>
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center">
             <div className="w-20 h-20 bg-gradient-to-br from-cf-orange/20 to-cf-orange/10 rounded-full flex items-center justify-center mb-4">
@@ -329,7 +330,7 @@ function Chat() {
       </div>
 
       {/* Input Area */}
-      <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-2xl">
+      <div className="px-4 sm:px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-2xl">
         <form onSubmit={sendMessage} className="flex items-end space-x-3">
           <div className="flex-1 relative">
             <textarea
@@ -337,7 +338,7 @@ function Chat() {
               value={inputValue}
               onChange={handleInputChange}
               onKeyDown={handleKeyPress}
-              placeholder="Ask about budgeting, saving, investing..."
+              placeholder="Ask about money..."
               rows={1}
               maxLength={1000}
               aria-label="Your message"
@@ -348,6 +349,7 @@ function Chat() {
           <button
             type="submit"
             disabled={isLoading || !inputValue.trim()}
+            aria-label="Send"
             className="px-6 py-3 bg-gradient-to-r from-cf-orange to-cf-orange-dark hover:from-cf-orange-dark hover:to-cf-orange text-white font-medium rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -431,7 +433,7 @@ function MessageBubble({ message }: { message: ChatMessage }) {
         >
           <ReactMarkdown>{message.content}</ReactMarkdown>
         </div>
-        <div className={`mt-1 text-xs ${isUser ? 'text-white/70' : 'text-gray-400'}`}
+        <div className={`mt-1 text-xs ${isUser ? 'text-white' : 'text-gray-500'}`}
           style={{ textAlign: isUser ? 'right' : 'left' }}
         >
           {new Date(message.timestamp).toLocaleTimeString([], {

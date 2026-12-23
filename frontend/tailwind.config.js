@@ -8,8 +8,8 @@ export default {
     extend: {
       colors: {
         // Cloudflare brand colors
-        'cf-orange': '#f6821f',
-        'cf-orange-dark': '#e27023',
+        'cf-orange': '#c2410c',
+        'cf-orange-dark': '#9a3412',
         // Custom financial theme colors
         'finance-green': '#10b981',
         'finance-red': '#ef4444',

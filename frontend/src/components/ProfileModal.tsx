@@ -271,7 +271,8 @@ function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
                         <span>{goal}</span>
                         <button
                           onClick={() => removeGoal(index)}
-                          className="text-gray-400 hover:text-red-500"
+                          aria-label={`Remove goal: ${goal}`}
+                          className="p-1 text-gray-500 hover:text-red-500"
                         >
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -287,7 +288,7 @@ function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
 
               {/* Last Updated */}
               {profile.lastUpdated && (
-                <p className="text-xs text-gray-400 text-center">
+                <p className="text-xs text-gray-500 text-center">
                   Last updated: {new Date(profile.lastUpdated).toLocaleString()}
                 </p>
               )}
