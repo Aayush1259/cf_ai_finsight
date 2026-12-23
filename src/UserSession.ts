@@ -13,6 +13,7 @@
  */
 
 import { DurableObject } from 'cloudflare:workers';
+import { cleanMessage, cleanProfile, CRISIS_REPLY, isCrisis, LIMITS, SAFETY_RULES, useSlot } from './guard';
 
 // Type definitions for the application
 export interface Env {
@@ -42,14 +43,16 @@ export interface FinancialProfile {
 const SYSTEM_PROMPT = `You are FinSight, a friendly and knowledgeable financial literacy coach designed specifically for students. Your role is to:
 
 1. Help students understand personal finance concepts in simple terms
-2. Provide actionable advice tailored to a student's limited budget
+2. Suggest general steps that suit a student's limited budget
 3. Encourage healthy financial habits like budgeting, saving, and avoiding unnecessary debt
 4. Explain complex topics like credit scores, student loans, and compound interest
 5. Be supportive and non-judgmental about financial mistakes
 
 Always be encouraging, use relatable examples, and break down complex concepts. Remember that students often have limited income and are just starting their financial journey.
 
-When the user shares financial information, acknowledge it and provide relevant advice. Keep responses concise but helpful.`;
+When the user shares financial information, acknowledge it and explain what usually matters in that situation. Keep responses concise but helpful.
+
+${SAFETY_RULES}`;
 
 export class UserSession extends DurableObject {
   // In-memory cache for faster access (automatically persisted via storage)
@@ -99,6 +102,14 @@ export class UserSession extends DurableObject {
     const method = request.method;
 
     try {
+      // Route: POST /take - Count one use against a limit
+      if (method === 'POST' && path === '/take') {
+        const { max, windowMs } = await request.json() as { max: number; windowMs: number };
+        const slot = useSlot((await this.ctx.storage.get<number[]>('uses')) ?? [], max, windowMs, Date.now());
+        await this.ctx.storage.put('uses', slot.times);
+        return Response.json({ ok: slot.ok });
+      }
+
       // Route: POST /chat - Handle user messages
       if (method === 'POST' && path === '/chat') {
         return await this.handleChat(request);
@@ -144,15 +155,10 @@ export class UserSession extends DurableObject {
    * This is the main interaction point with the AI
    */
   private async handleChat(request: Request): Promise<Response> {
-    const body = await request.json() as { message: string };
-    const userMessage = body.message?.trim();
-
-    if (!userMessage) {
-      return new Response(
-        JSON.stringify({ error: 'Message is required' }),
-        { status: 400, headers: { 'Content-Type': 'application/json' } }
-      );
-    }
+    const body = await request.json() as { message?: unknown } | null;
+    const checked = cleanMessage(body?.message);
+    if ('error' in checked) return Response.json({ error: checked.error }, { status: 400 });
+    const userMessage = checked.text;
 
     // Add user message to history
     const userChatMessage: ChatMessage = {
@@ -161,6 +167,9 @@ export class UserSession extends DurableObject {
       timestamp: new Date().toISOString(),
     };
     this.chatHistory.push(userChatMessage);
+
+    // A fixed reply that never waits for, or depends on, the model
+    if (isCrisis(userMessage)) return this.reply(CRISIS_REPLY);
 
     // Build context for AI including financial profile if available
     let contextualSystemPrompt = SYSTEM_PROMPT;
@@ -186,40 +195,31 @@ export class UserSession extends DurableObject {
 
     // Call Cloudflare Workers AI with Llama 3.3 70B model
     // env.AI is bound via wrangler.toml [ai] configuration
-    const aiResponse = await (this.env as Env).AI.run(
-      '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
-      {
+    let answer: string | undefined;
+    try {
+      const result: unknown = await (this.env as Env).AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
         messages,
-        max_tokens: 1024,
-        temperature: 0.7, // Balanced creativity and consistency
-      }
-    );
+        max_tokens: 700,
+        temperature: 0.4,
+      });
+      const text = typeof result === 'object' && result ? (result as { response?: unknown }).response : undefined;
+      answer = typeof text === 'string' ? text.trim() : undefined;
+    } catch (error) {
+      console.error('AI call failed:', error);
+    }
+    if (!answer) {
+      this.chatHistory.pop(); // The page puts the message back in the box so the user can retry
+      return Response.json({ error: 'The coach is not available right now. Please try again later.' }, { status: 503 });
+    }
+    return this.reply(answer);
+  }
 
-    // Extract response text from AI result
-    const assistantContent = 'response' in aiResponse 
-      ? aiResponse.response 
-      : 'I apologize, but I encountered an issue generating a response. Please try again.';
-
-    // Add assistant response to history
-    const assistantMessage: ChatMessage = {
-      role: 'assistant',
-      content: assistantContent || 'No response generated',
-      timestamp: new Date().toISOString(),
-    };
-    this.chatHistory.push(assistantMessage);
-
-    // Persist updated chat history
+  /** Saves the answer and sends it back. Only the newest messages are kept. */
+  private async reply(content: string): Promise<Response> {
+    const message: ChatMessage = { role: 'assistant', content, timestamp: new Date().toISOString() };
+    this.chatHistory = [...this.chatHistory, message].slice(-LIMITS.storedMessages);
     await this.saveState();
-
-    return new Response(
-      JSON.stringify({
-        message: assistantMessage.content,
-        timestamp: assistantMessage.timestamp,
-      }),
-      {
-        headers: { 'Content-Type': 'application/json' },
-      }
-    );
+    return Response.json({ message: message.content, timestamp: message.timestamp });
   }
 
   /**
@@ -236,11 +236,10 @@ export class UserSession extends DurableObject {
    * Update user's financial profile
    */
   private async updateProfile(request: Request): Promise<Response> {
-    const updates = await request.json() as Partial<FinancialProfile>;
+    const updates = cleanProfile(await request.json());
 
-    // Merge updates into existing profile
+    // The form sends every field, so a cleared field is removed
     this.financialProfile = {
-      ...this.financialProfile,
       ...updates,
       lastUpdated: new Date().toISOString(),
     };

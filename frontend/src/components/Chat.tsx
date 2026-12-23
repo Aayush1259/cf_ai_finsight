@@ -95,7 +95,8 @@ function Chat() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to send message');
+        const problem = await response.json().catch(() => null);
+        throw new Error(problem?.error || 'Failed to send message. Please try again.');
       }
 
       const data = await response.json();
@@ -109,7 +110,7 @@ function Chat() {
       setMessages(prev => [...prev, assistantMessage]);
     } catch (err) {
       console.error('Error sending message:', err);
-      setError('Failed to send message. Please try again.');
+      setError(err instanceof Error ? err.message : 'Failed to send message. Please try again.');
       // Remove the optimistic user message on error
       setMessages(prev => prev.slice(0, -1));
       setInputValue(message); // Restore the input
@@ -134,7 +135,8 @@ function Chat() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to trigger briefing');
+        const problem = await response.json().catch(() => null);
+        throw new Error(problem?.error || 'The briefing could not start.');
       }
 
       // Poll for new messages after triggering
@@ -146,7 +148,7 @@ function Chat() {
 
     } catch (err) {
       console.error('Error triggering briefing:', err);
-      setError('Failed to trigger daily briefing. Please try again.');
+      setError(err instanceof Error ? err.message : 'The briefing could not start.');
       setIsBriefingLoading(false);
     }
   };
@@ -270,7 +272,7 @@ function Chat() {
             </div>
             <h3 className="text-lg font-semibold text-gray-700 mb-2">Welcome to FinSight!</h3>
             <p className="text-gray-500 max-w-md">
-              I'm your personal financial literacy coach. Ask me about budgeting, saving, investing, 
+              I'm a financial literacy coach for students. Ask me about budgeting, saving, investing, 
               student loans, or any other financial topic!
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-2">
@@ -333,6 +335,8 @@ function Chat() {
               onKeyDown={handleKeyPress}
               placeholder="Ask about budgeting, saving, investing..."
               rows={1}
+              maxLength={1000}
+              aria-label="Your message"
               className="w-full px-4 py-3 bg-white border border-gray-300 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-cf-orange focus:border-transparent transition-all"
               style={{ minHeight: '48px', maxHeight: '200px' }}
             />
@@ -347,8 +351,9 @@ function Chat() {
             </svg>
           </button>
         </form>
-        <p className="mt-2 text-xs text-gray-400 text-center">
-          Press Enter to send • Shift+Enter for new line
+        <p className="mt-2 text-xs text-gray-500 text-center">
+          For learning only. Not financial advice. Answers can be wrong, so check before you act.
+          Do not share card numbers, passwords or your Social Security number.
         </p>
       </div>
     </div>
