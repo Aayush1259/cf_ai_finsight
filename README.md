@@ -1,6 +1,6 @@
-# 🏦 cf_ai_finsight - Context-Aware Financial Literacy Coach
+# FinSight
 
-A full-stack AI application built on Cloudflare's developer platform that provides personalized financial literacy coaching for students. The application leverages Cloudflare Workers AI, Durable Objects, and Workflows to deliver an intelligent, stateful, and proactive financial advisory experience.
+A chat app that helps students learn about budgeting, saving and loans. It runs on Cloudflare. For learning only, not financial advice.
 
 ## 📋 Project Overview
 
@@ -118,7 +118,7 @@ cf_ai_finsight/
 
 Before you begin, ensure you have the following installed:
 
-- **Node.js** (v18.0.0 or higher) - [Download](https://nodejs.org/)
+- **Node.js** (v22.19.0 or higher) - [Download](https://nodejs.org/)
 - **npm** (v9.0.0 or higher) - Comes with Node.js
 - **Wrangler CLI** (v3.0.0 or higher) - Cloudflare's CLI tool
 
@@ -127,7 +127,7 @@ Before you begin, ensure you have the following installed:
 npm install -g wrangler
 
 # Verify installations
-node --version    # Should be v18+
+node --version    # Should be v22.19 or higher
 npm --version     # Should be v9+
 wrangler --version # Should be v3+
 ```
