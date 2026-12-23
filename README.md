@@ -10,6 +10,14 @@ A full-stack AI application built on Cloudflare's developer platform that provid
 - **Persistent User State**: Long-term storage of chat history and financial profiles
 - **Proactive Advice**: Automated daily briefings based on simulated financial news
 
+### Safety and limits
+
+- For learning only, not financial advice. The daily briefing uses made-up practice news and says so.
+- Each browser gets its own private session cookie, so visitors cannot read each other's chats.
+- Each visitor can send 20 messages an hour. Card numbers and Social Security numbers are hidden before text reaches the AI.
+- Messages about self-harm get a fixed reply with a crisis line, even after the limit.
+- Try it without a Cloudflare account: `npm run dev:local` uses fixed stand-in replies.
+
 ### Key Features
 
 - 💬 **Interactive Chat Interface** - Ask questions about budgeting, saving, investing, student loans
