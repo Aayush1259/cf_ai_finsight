@@ -280,7 +280,10 @@ function Chat() {
               {['How do I create a budget?', 'Explain credit scores', 'Tips for saving money'].map((suggestion) => (
                 <button
                   key={suggestion}
-                  onClick={() => setInputValue(suggestion)}
+                  onClick={() => {
+                    setInputValue(suggestion);
+                    inputRef.current?.focus();
+                  }}
                   className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm rounded-full transition-colors"
                 >
                   {suggestion}
