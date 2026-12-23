@@ -40,6 +40,18 @@ function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
     }
   }, [isOpen]);
 
+  // Escape closes the window, and the page behind it does not scroll
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [isOpen, onClose]);
+
   const fetchProfile = async () => {
     setIsLoading(true);
     setError(null);
@@ -103,15 +115,17 @@ function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-hidden">
+      <div role="dialog" aria-modal="true" aria-labelledby="profile-title" className="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-hidden">
         {/* Header */}
         <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between bg-gradient-to-r from-cf-orange to-cf-orange-dark">
           <div>
-            <h2 className="text-xl font-bold text-white">Financial Profile</h2>
+            <h2 id="profile-title" className="text-xl font-bold text-white">Financial Profile</h2>
             <p className="text-sm text-white/80">Help me personalize your advice</p>
           </div>
           <button
             onClick={onClose}
+            aria-label="Close"
+            autoFocus
             className="p-2 hover:bg-white/20 rounded-lg transition-colors"
           >
             <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -148,12 +162,14 @@ function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
 
               {/* Monthly Income */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="income" className="block text-sm font-medium text-gray-700 mb-2">
                   Monthly Income (after taxes)
                 </label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
                   <input
+                    id="income"
+                    min="0"
                     type="number"
                     value={profile.monthlyIncome || ''}
                     onChange={(e) => setProfile(prev => ({ ...prev, monthlyIncome: Number(e.target.value) || undefined }))}
@@ -166,12 +182,14 @@ function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
 
               {/* Total Debt */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="debt" className="block text-sm font-medium text-gray-700 mb-2">
                   Total Debt
                 </label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
                   <input
+                    id="debt"
+                    min="0"
                     type="number"
                     value={profile.totalDebt || ''}
                     onChange={(e) => setProfile(prev => ({ ...prev, totalDebt: Number(e.target.value) || undefined }))}
@@ -184,12 +202,14 @@ function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
 
               {/* Savings Goal */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="savings" className="block text-sm font-medium text-gray-700 mb-2">
                   Monthly Savings Goal
                 </label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
                   <input
+                    id="savings"
+                    min="0"
                     type="number"
                     value={profile.savingsGoal || ''}
                     onChange={(e) => setProfile(prev => ({ ...prev, savingsGoal: Number(e.target.value) || undefined }))}
@@ -201,12 +221,14 @@ function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
 
               {/* Emergency Fund */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="emergency" className="block text-sm font-medium text-gray-700 mb-2">
                   Current Emergency Fund
                 </label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
                   <input
+                    id="emergency"
+                    min="0"
                     type="number"
                     value={profile.emergencyFund || ''}
                     onChange={(e) => setProfile(prev => ({ ...prev, emergencyFund: Number(e.target.value) || undefined }))}
@@ -219,11 +241,12 @@ function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
 
               {/* Financial Goals */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="goal" className="block text-sm font-medium text-gray-700 mb-2">
                   Financial Goals
                 </label>
                 <div className="flex space-x-2 mb-3">
                   <input
+                    id="goal"
                     type="text"
                     value={newGoal}
                     onChange={(e) => setNewGoal(e.target.value)}
