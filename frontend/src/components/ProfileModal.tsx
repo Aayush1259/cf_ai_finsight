@@ -6,6 +6,7 @@
  * AI responses.
  * ============================================================================
  */
+import { api } from '../api';
 import { useState, useEffect } from 'react';
 
 interface FinancialProfile {
@@ -44,7 +45,7 @@ function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
     setError(null);
     
     try {
-      const response = await fetch(`${API_BASE}/api/profile`);
+      const response = await api(`${API_BASE}/api/profile`);
       if (!response.ok) throw new Error('Failed to fetch profile');
       
       const data = await response.json();
@@ -63,7 +64,7 @@ function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
     setSuccess(false);
 
     try {
-      const response = await fetch(`${API_BASE}/api/profile`, {
+      const response = await api(`${API_BASE}/api/profile`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(profile),

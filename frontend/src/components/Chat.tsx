@@ -10,6 +10,7 @@
  * ============================================================================
  */
 
+import { api } from '../api';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { CSSTransition, TransitionGroup } from 'react-transition-group';
@@ -52,7 +53,7 @@ function Chat() {
    */
   const fetchHistory = async () => {
     try {
-      const response = await fetch(`${API_BASE}/api/history`);
+      const response = await api(`${API_BASE}/api/history`);
       if (!response.ok) throw new Error('Failed to fetch history');
       
       const data = await response.json();
@@ -88,7 +89,7 @@ function Chat() {
     setIsLoading(true);
 
     try {
-      const response = await fetch(`${API_BASE}/api/chat`, {
+      const response = await api(`${API_BASE}/api/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message }),
@@ -130,7 +131,7 @@ function Chat() {
     setError(null);
 
     try {
-      const response = await fetch(`${API_BASE}/api/trigger-briefing`, {
+      const response = await api(`${API_BASE}/api/trigger-briefing`, {
         method: 'POST',
       });
 
@@ -160,7 +161,7 @@ function Chat() {
     if (!confirm('Are you sure you want to clear all chat history?')) return;
 
     try {
-      const response = await fetch(`${API_BASE}/api/clear`, {
+      const response = await api(`${API_BASE}/api/clear`, {
         method: 'POST',
       });
 
