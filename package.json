@@ -9,6 +9,7 @@
     "deploy:production": "wrangler deploy --env production",
     "build:frontend": "cd frontend && npm run build && cd .. && xcopy /E /I /Y frontend\\dist public",
     "build:frontend:unix": "cd frontend && npm run build && cd .. && cp -r frontend/dist/* public/",
+    "dev:local": "wrangler dev -c local/wrangler.toml -c local/fake-ai.toml --port 8787",
     "test": "node --test test/guard.test.ts",
     "typecheck": "tsc --noEmit",
     "tail": "wrangler tail",

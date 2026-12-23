@@ -1,0 +1,55 @@
+# Local testing only: the same app with a stand-in for the AI. Run: npm run dev:local
+# ============================================================================
+# cf_ai_finsight - Cloudflare Workers Configuration
+# A Context-Aware Financial Literacy Coach
+# ============================================================================
+
+name = "cf_ai_finsight"
+main = "../src/index.ts"
+compatibility_date = "2025-06-01"
+
+# ============================================================================
+# Workers AI Binding
+# Provides access to Cloudflare's AI models including Llama 3.3
+# ============================================================================
+[[services]]
+binding = "AI"
+service = "finsight-fake-ai"
+
+# ============================================================================
+# Durable Objects Configuration
+# UserSession: Stores user chat history and financial profile state
+# ============================================================================
+[[durable_objects.bindings]]
+name = "USER_SESSION"
+class_name = "UserSession"
+
+# Durable Object migrations - required for first deployment
+[[migrations]]
+tag = "v1"
+new_classes = ["UserSession"]
+
+# ============================================================================
+# Workflows Configuration
+# BriefingWorkflow: Triggers daily morning briefing generation
+# ============================================================================
+[[workflows]]
+name = "briefing-workflow"
+binding = "BRIEFING_WORKFLOW"
+class_name = "BriefingWorkflow"
+
+# ============================================================================
+# Static Assets Configuration
+# Serves the React frontend from the public directory
+# ============================================================================
+[assets]
+directory = "../public"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+# ============================================================================
+# Development Settings
+# ============================================================================
+[vars]
+ENVIRONMENT = "development"
+
