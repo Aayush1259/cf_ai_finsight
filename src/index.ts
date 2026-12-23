@@ -215,46 +215,5 @@ app.get('/api/health', (c) => {
   });
 });
 
-// ============================================================================
-// Static Asset Serving (Frontend)
-// ============================================================================
-
-/**
- * Catch-all route for serving the React SPA
- * In production with [site] bucket, Wrangler handles this automatically
- * This fallback ensures the SPA routing works correctly
- */
-app.get('*', async (c) => {
-  // During development without built frontend, return a helpful message
-  return c.html(`
-    <!DOCTYPE html>
-    <html>
-      <head>
-        <title>cf_ai_finsight - API Server</title>
-        <style>
-          body { font-family: system-ui, sans-serif; max-width: 800px; margin: 50px auto; padding: 20px; }
-          h1 { color: #f6821f; }
-          code { background: #f4f4f4; padding: 2px 6px; border-radius: 4px; }
-          .endpoint { margin: 10px 0; }
-        </style>
-      </head>
-      <body>
-        <h1>🏦 cf_ai_finsight API Server</h1>
-        <p>The API server is running. Available endpoints:</p>
-        <div class="endpoint"><code>POST /api/chat</code> - Send a message to the AI coach</div>
-        <div class="endpoint"><code>GET /api/history</code> - Get chat history</div>
-        <div class="endpoint"><code>POST /api/profile</code> - Update financial profile</div>
-        <div class="endpoint"><code>GET /api/profile</code> - Get financial profile</div>
-        <div class="endpoint"><code>POST /api/trigger-briefing</code> - Trigger daily briefing</div>
-        <div class="endpoint"><code>POST /api/clear</code> - Clear chat history</div>
-        <div class="endpoint"><code>GET /api/health</code> - Health check</div>
-        <hr>
-        <p>To serve the frontend, build it with <code>npm run build:frontend</code></p>
-      </body>
-    </html>
-  `);
-});
-
-// Export the Hono app as the default export
-// Cloudflare Workers expect a fetch handler
+// Every other path is a file in public/, served by Cloudflare (see [assets] in wrangler.toml).
 export default app;

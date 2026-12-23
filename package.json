@@ -13,12 +13,12 @@
     "types": "wrangler types"
   },
   "dependencies": {
-    "hono": "^4.3.0"
+    "hono": "^5.0.5"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20240614.0",
     "typescript": "^5.4.5",
-    "wrangler": "^3.60.0"
+    "wrangler": "^4.20.0"
   },
   "engines": {
     "node": ">=18.0.0"
