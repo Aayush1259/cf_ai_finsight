@@ -14,6 +14,7 @@
  * ============================================================================
  */
 
+import { SAFETY_RULES } from './guard';
 import { WorkflowEntrypoint, WorkflowStep, WorkflowEvent } from 'cloudflare:workers';
 
 // Environment bindings
@@ -49,7 +50,7 @@ export class BriefingWorkflow extends WorkflowEntrypoint<Env, BriefingParams> {
   async run(event: WorkflowEvent<BriefingParams>, step: WorkflowStep): Promise<string> {
     const { userId, timestamp } = event.payload;
 
-    console.log(`Starting daily briefing workflow for user: ${userId} at ${timestamp}`);
+    console.log(`Starting daily briefing workflow at ${timestamp}`);
 
     // ========================================================================
     // Step 1: Fetch Mock Financial News
@@ -106,14 +107,14 @@ export class BriefingWorkflow extends WorkflowEntrypoint<Env, BriefingParams> {
         .map((news, i) => `${i + 1}. **${news.headline}**\n   ${news.summary}\n   Student Relevance: ${news.relevanceToStudents}`)
         .join('\n\n');
 
-      const prompt = `You are a friendly financial literacy coach for students. Based on today's financial news, provide a brief, encouraging morning briefing.
+      const prompt = `You are a friendly financial literacy coach for students. Write a brief, encouraging practice briefing.
 
-Today's Financial News:
+These headlines are made-up examples for learning. They are not real news, so never present them as real:
 ${newsContext}
 
 Instructions:
 1. Summarize how each piece of news might affect students specifically
-2. Provide 2-3 actionable tips based on the news
+2. Provide 2-3 general money habits the examples illustrate
 3. Keep the tone positive and encouraging
 4. Use simple language that college students would understand
 5. Keep the total response under 300 words
@@ -122,11 +123,11 @@ Start with a friendly greeting appropriate for a morning briefing.`;
 
       // Call Cloudflare Workers AI
       // step.do ensures this is retried if it fails
-      const response = await this.env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
+      const response: unknown = await this.env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
         messages: [
           {
             role: 'system',
-            content: 'You are FinSight, a helpful and encouraging financial literacy coach for students. You explain complex financial topics in simple terms.',
+            content: 'You are FinSight, a helpful and encouraging financial literacy coach for students. You explain complex financial topics in simple terms. ' + SAFETY_RULES,
           },
           {
             role: 'user',
@@ -137,12 +138,9 @@ Start with a friendly greeting appropriate for a morning briefing.`;
         temperature: 0.7,
       });
 
-      // Extract response text
-      const summaryText = 'response' in response 
-        ? response.response 
-        : 'Unable to generate summary. Please check back later for your daily financial briefing.';
-
-      return summaryText || 'No summary generated';
+      const text = typeof response === 'object' && response ? (response as { response?: unknown }).response : undefined;
+      if (typeof text !== 'string' || !text.trim()) throw new Error('No briefing was written'); // The step is retried
+      return text;
     });
 
     console.log('Generated student-focused financial summary');
@@ -181,7 +179,6 @@ Start with a friendly greeting appropriate for a morning briefing.`;
     // Return a summary of what was accomplished
     // ========================================================================
     const completionMessage = `Daily briefing workflow completed successfully.
-- User: ${userId}
 - News items processed: ${financialNews.length}
 - Briefing injected: ${injectionResult.success ? 'Yes' : 'No'}
 - Timestamp: ${new Date().toISOString()}`;

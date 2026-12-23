@@ -280,7 +280,7 @@ export class UserSession extends DurableObject {
     // Add briefing as an assistant message with special formatting
     const briefingMessage: ChatMessage = {
       role: 'assistant',
-      content: `📊 **Daily Financial Briefing**\n\n${briefingContent}`,
+      content: `📊 **Daily Financial Briefing**\n\n*Practice briefing. The headlines are made-up examples, not real news.*\n\n${briefingContent}`,
       timestamp: new Date().toISOString(),
     };
     this.chatHistory.push(briefingMessage);
